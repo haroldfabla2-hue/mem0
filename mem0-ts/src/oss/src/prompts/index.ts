@@ -282,5 +282,13 @@ export function removeCodeBlocks(text: string): string {
   // The old regex /```[^`]*```/g replaced the entire block (including
   // its content) with an empty string, so when an LLM returned JSON
   // wrapped in ```json ... ``` the actual payload was discarded.
-  return text.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, "$1").trim();
+  
+  // First pass: strip complete code blocks (opening + closing fence)
+  let result = text.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, "$1").trim();
+  
+  // Second pass: handle truncated responses where closing ``` never arrives
+  // This handles cases where LLM response is truncated due to length limits
+  result = result.replace(/^```(?:\w+)?\n?/, "").replace(/\n?```$/, "").trim();
+  
+  return result;
 }
